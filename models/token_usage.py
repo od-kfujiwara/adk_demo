@@ -10,7 +10,6 @@ from sqlalchemy import Column, DateTime, Integer, String, create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-# SQLAlchemyのベースクラス
 Base = declarative_base()
 
 
@@ -23,40 +22,30 @@ class TokenUsage(Base):
 
     __tablename__ = "token_usage"
 
-    # 主キー（自動採番）
     id = Column(Integer, primary_key=True, autoincrement=True)
 
     # セッションID（ADKのsessionsテーブルと紐付け可能）
     session_id = Column(String(255), nullable=False, index=True)
 
-    # エージェント名（どのエージェントがトークンを使用したか）
     agent_name = Column(String(100), nullable=False, index=True)
 
-    # トークン使用時刻
     timestamp = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
 
-    # 入力トークン数（プロンプト）
     input_tokens = Column(Integer, nullable=False, default=0)
 
-    # 出力トークン数（応答）
     output_tokens = Column(Integer, nullable=False, default=0)
 
-    # 合計トークン数
     total_tokens = Column(Integer, nullable=False, default=0)
 
-    # 使用モデル名（例: gemini-2.0-flash）
     model_name = Column(String(100), nullable=True)
 
-    # ユーザーID（オプション）
     user_id = Column(String(255), nullable=True, index=True)
 
     # 呼び出しID（ADKの invocation_id と紐付け可能）
     invocation_id = Column(String(255), nullable=True)
 
-    # ユーザーの発話内容
     user_message = Column(String, nullable=True)
 
-    # AIの応答内容
     ai_response = Column(String, nullable=True)
 
     def __repr__(self) -> str:

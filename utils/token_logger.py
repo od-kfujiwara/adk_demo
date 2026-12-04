@@ -11,13 +11,10 @@ from dotenv import load_dotenv
 
 from models.token_usage import TokenUsageRepository
 
-# .envファイルから環境変数を読み込む
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-# グローバル変数として TokenUsageRepository のインスタンスを保持
-# 初回呼び出し時に初期化される
 _repository: TokenUsageRepository | None = None
 
 
@@ -74,12 +71,10 @@ def log_and_save_token_usage(
         user_message: ユーザーの発話内容（オプション）
         ai_response: AIの応答内容（オプション）
     """
-    # コンソールにログ出力
     logger.info(
         f"[TOKEN USAGE - {agent_name}] Input: {input_tokens}, Output: {output_tokens}, Total: {total_tokens}"
     )
 
-    # データベースに保存
     repository = get_repository()
     if repository and session_id:
         try:

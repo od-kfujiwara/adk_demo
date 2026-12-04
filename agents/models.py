@@ -17,12 +17,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 Base = declarative_base()
 
-# データベース接続URL
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://adk_user:adk_password@localhost:5432/adk_sessions"
 )
 
-# エンジンとセッションの作成
 engine = create_engine(DATABASE_URL, echo=False)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -44,7 +42,6 @@ class TokenUsage(Base):
     output_tokens = Column(Integer, nullable=True)
     total_tokens = Column(Integer, nullable=True)
 
-    # 複合外部キー制約
     __table_args__ = (
         ForeignKeyConstraint(
             ["event_id", "app_name", "user_id", "session_id"],

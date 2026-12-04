@@ -4,10 +4,8 @@ import psycopg2
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_response import LlmResponse
 
-# モデル呼び出し回数をカウントするグローバル変数
 model_call_count = 0
 
-# データベース接続URL（環境変数から取得、デフォルト値を設定）
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://adk_user:adk_password@localhost:5432/adk_sessions"
 )
@@ -64,7 +62,7 @@ def save_token_usage_to_db(
 
     except psycopg2.Error as e:
         print(f"❌ DB保存エラー: {e}")
-        # エラーが発生してもプログラムは続行
+        # 記録処理の失敗で会話を中断しない。
 
 
 async def get_token(
@@ -77,7 +75,6 @@ async def get_token(
         usage = llm_response.usage_metadata
         if usage and hasattr(usage, "total_token_count"):
             model_call_count += 1
-            # print(f"🔔 モデル呼び出し #{model_call_count} (total_tokens: {usage.total_token_count})")
 
     return None
 
@@ -93,15 +90,11 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
     if not session or not getattr(session, "events", None):
         return
 
-    # モデル呼び出し回数が0の場合は終了
     if model_call_count == 0:
         return
 
-    # モデル呼び出し回数分のイベントを取得
-    # print(f"\n🔍 モデル呼び出し回数: {model_call_count}")
     print("=" * 80)
 
-    # 最新からmodel_call_count個のAI応答イベントを取得
     ai_events = []
     for event in reversed(session.events):
         if (
@@ -116,22 +109,18 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
     # AI応答イベントを古い順に並び替え（最初に呼ばれたものから順に表示）
     ai_events.reverse()
 
-    # AI応答イベント
     if not ai_events:
         model_call_count = 0
         return
 
-    # 各AI応答イベントに対して情報を出力
     for idx, ai_event in enumerate(ai_events, 1):
         # このAI応答の直前のユーザーメッセージを探す
         user_event = None
         ai_event_found = False
         for event in reversed(session.events):
-            # まず該当のAI応答イベントを全体から見つける
             if event.id == ai_event.id:
                 ai_event_found = True
                 continue
-            # AI応答イベントが見つかった後、最初のユーザーイベントを取得
             if (
                 ai_event_found
                 and hasattr(event, "content")
@@ -141,7 +130,6 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
                 user_event = event
                 break
 
-        # 情報を抽出
         event_id = ai_event.id
         app_name = session.app_name
         user_id = session.user_id
@@ -153,14 +141,12 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
         )
         ai_response = ai_event.content.parts[0].text if ai_event.content.parts else None
 
-        # トークン使用量を取得
         usage = ai_event.usage_metadata
         input_tokens = usage.prompt_token_count if usage else 0
         thoughts_tokens = usage.thoughts_token_count if usage else 0
         output_tokens = usage.candidates_token_count if usage else 0
         total_tokens = usage.total_token_count if usage else 0
 
-        # データベースに保存
         save_token_usage_to_db(
             event_id=event_id,
             app_name=app_name,
@@ -174,7 +160,6 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
             total_tokens=total_tokens,
         )
 
-        # 情報を出力
         print(f"\n📊 イベント #{idx}/{model_call_count}:")
         print("=" * 80)
         print(f"🔑 event_id      : {event_id}")
@@ -189,5 +174,4 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
         print(f"📊 total_tokens  : {total_tokens}")
         print("=" * 80)
 
-    # カウンターをリセット
     model_call_count = 0

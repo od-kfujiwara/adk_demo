@@ -1,7 +1,3 @@
--- トークン使用量記録テーブルの作成
--- 作成日: 2025-10-16
-
--- トークン使用量を記録するテーブル
 CREATE TABLE IF NOT EXISTS token_usage (
     event_id VARCHAR(128) NOT NULL,
     app_name VARCHAR(128) NOT NULL,
@@ -14,20 +10,16 @@ CREATE TABLE IF NOT EXISTS token_usage (
     output_tokens INT NOT NULL DEFAULT 0,
     total_tokens INT NOT NULL DEFAULT 0,
 
-    -- 複合主キーの定義
     PRIMARY KEY (event_id, app_name, user_id, session_id),
 
-    -- 外部キー制約（eventsテーブルへの複合外部キー）
     CONSTRAINT fk_events_composite
         FOREIGN KEY (event_id, app_name, user_id, session_id)
         REFERENCES events(id, app_name, user_id, session_id)
         ON DELETE CASCADE
 );
 
--- インデックスの作成
 CREATE INDEX IF NOT EXISTS idx_token_usage ON token_usage(user_id, session_id);
 
--- コメントの追加
 COMMENT ON TABLE token_usage IS 'トークン使用量とイベント情報を記録するテーブル';
 COMMENT ON COLUMN token_usage.event_id IS 'eventsのid';
 COMMENT ON COLUMN token_usage.app_name IS 'アプリ名';

@@ -8,23 +8,19 @@ from google.genai import types
 
 from agents.agent import root_agent
 
-# .envを読み込む
 load_dotenv()
 
-CONCURRENCY_LIMIT = 5  # 同時実行数を制限
+CONCURRENCY_LIMIT = 5
 semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
 
-# 質問に対する回答を取得
 async def run_question(qid: int, question: str) -> tuple[int, str, str]:
     async with semaphore:
-        # セッション用意
         session_service = InMemorySessionService()
         session = await session_service.create_session(
             app_name="demo", user_id=f"user_{qid}"
         )
 
-        # ランナー作成
         runner = Runner(
             agent=root_agent, session_service=session_service, app_name="demo"
         )
@@ -67,6 +63,3 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
-
-# uv run -m batch.questions_runner で実行
-# poetry run python -m batch.questions_runner で実行
