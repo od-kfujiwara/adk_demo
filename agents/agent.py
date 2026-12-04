@@ -8,7 +8,7 @@ from agents.callbacks import get_token, log_token_usage
 root_agent = Agent(
     name="root_agent",
     description="飲み物の案内人として、コーヒーや紅茶の専門エージェントに適切にルーティングします",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash-lite",
     instruction=INSTRUCTION,
     sub_agents=[coffee_agent, tea_agent, general_agent],
     after_agent_callback=log_token_usage,

@@ -26,7 +26,7 @@ def get_jp_holidays(year: Optional[int] = None):
 general_agent = Agent(
     name="general_agent",
     description="雑談に対応するエージェント",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash-lite",
     instruction="""
     あなたは、雑談の専門家です。
     日常会話、趣味、時事問題など、幅広いトピックに関する質問に親しみやすく答えてください。
