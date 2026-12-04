@@ -1,8 +1,9 @@
 import datetime
-import holidays
-from typing import Optional
 from zoneinfo import ZoneInfo
+
+import holidays
 from google.adk.agents import Agent
+
 from agents.callbacks import get_token, log_token_usage
 
 TZ = ZoneInfo("Asia/Tokyo")
@@ -12,7 +13,10 @@ def get_current_time() -> str:
     return datetime.datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S %Z")
 
 
-def get_jp_holidays(year: Optional[int] = None):
+def get_jp_holidays(
+    year: int | None = None,
+) -> dict[str, int | list[dict[str, str]]]:
+    """指定年の日本の祝日を返す。"""
     year = year or datetime.datetime.now(TZ).year
     jp = holidays.country_holidays("JP", years=year)
     return {

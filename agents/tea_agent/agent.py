@@ -1,6 +1,6 @@
 from google.adk.agents import Agent
-from agents.callbacks import get_token, log_token_usage
 
+from agents.callbacks import get_token, log_token_usage
 
 tea_agent = Agent(
     name="tea_agent",

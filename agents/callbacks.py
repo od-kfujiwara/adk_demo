@@ -1,7 +1,6 @@
-from typing import Optional
 import os
-import psycopg2
 
+import psycopg2
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_response import LlmResponse
 
@@ -19,8 +18,8 @@ def save_token_usage_to_db(
     app_name: str,
     user_id: str,
     session_id: str,
-    user_message: Optional[str],
-    ai_response: Optional[str],
+    user_message: str | None,
+    ai_response: str | None,
     input_tokens: int,
     thoughts_tokens: int,
     output_tokens: int,
@@ -63,14 +62,14 @@ def save_token_usage_to_db(
 
         print(f"✅ DB保存成功: event_id={event_id}")
 
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"❌ DB保存エラー: {e}")
         # エラーが発生してもプログラムは続行
 
 
 async def get_token(
     callback_context: CallbackContext, llm_response: LlmResponse
-) -> Optional[LlmResponse]:
+) -> LlmResponse | None:
     """モデルが呼ばれるたびにカウントを増やす"""
     global model_call_count
 
@@ -105,11 +104,14 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
     # 最新からmodel_call_count個のAI応答イベントを取得
     ai_events = []
     for event in reversed(session.events):
-        if hasattr(event, "content") and hasattr(event.content, "role"):
-            if event.content.role == "model":
-                ai_events.append(event)
-                if len(ai_events) >= model_call_count:
-                    break
+        if (
+            hasattr(event, "content")
+            and hasattr(event.content, "role")
+            and event.content.role == "model"
+        ):
+            ai_events.append(event)
+            if len(ai_events) >= model_call_count:
+                break
 
     # AI応答イベントを古い順に並び替え（最初に呼ばれたものから順に表示）
     ai_events.reverse()
@@ -130,11 +132,14 @@ async def log_token_usage(callback_context: CallbackContext) -> None:
                 ai_event_found = True
                 continue
             # AI応答イベントが見つかった後、最初のユーザーイベントを取得
-            if ai_event_found:
-                if hasattr(event, "content") and hasattr(event.content, "role"):
-                    if event.content.role == "user":
-                        user_event = event
-                        break
+            if (
+                ai_event_found
+                and hasattr(event, "content")
+                and hasattr(event.content, "role")
+                and event.content.role == "user"
+            ):
+                user_event = event
+                break
 
         # 情報を抽出
         event_id = ai_event.id

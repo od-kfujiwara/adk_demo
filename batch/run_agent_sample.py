@@ -20,10 +20,14 @@ async def run_question(qid: int, question: str) -> tuple[int, str, str]:
     async with semaphore:
         # セッション用意
         session_service = InMemorySessionService()
-        session = await session_service.create_session(app_name="demo", user_id=f"user_{qid}")
+        session = await session_service.create_session(
+            app_name="demo", user_id=f"user_{qid}"
+        )
 
         # ランナー作成
-        runner = Runner(agent=root_agent, session_service=session_service, app_name="demo")
+        runner = Runner(
+            agent=root_agent, session_service=session_service, app_name="demo"
+        )
 
         content = types.Content(role="user", parts=[types.Part(text=question)])
         answer = ""
@@ -37,24 +41,28 @@ async def run_question(qid: int, question: str) -> tuple[int, str, str]:
         return qid, question, answer
 
 
-async def main() -> None:
-    # CSVから質問リストを読み込み
-    questions = []
+def read_questions() -> list[tuple[int, str]]:
+    """CSVから質問の一覧を読み込む。"""
     with open("batch/questions.csv", newline="", encoding="utf-8") as qfile:
         reader = csv.DictReader(qfile)
-        for row in reader:
-            questions.append((int(row["id"]), row["question"]))
+        return [(int(row["id"]), row["question"]) for row in reader]
 
-    # 質問を並列実行
-    tasks = [run_question(qid, question) for qid, question in questions]
-    results = await asyncio.gather(*tasks)
 
-    # 結果をCSVに出力
+def write_answers(results: list[tuple[int, str, str]]) -> None:
+    """回答の一覧をCSVに書き込む。"""
     with open("batch/answers.csv", "w", newline="", encoding="utf-8") as afile:
         writer = csv.writer(afile)
         writer.writerow(["id", "question", "answer"])
         for qid, ques, ans in results:
             writer.writerow([qid, ques, ans])
+
+
+async def main() -> None:
+    """質問を並列実行し、回答をCSVに保存する。"""
+    questions = await asyncio.to_thread(read_questions)
+    tasks = [run_question(qid, question) for qid, question in questions]
+    results = await asyncio.gather(*tasks)
+    await asyncio.to_thread(write_answers, results)
 
 
 if __name__ == "__main__":

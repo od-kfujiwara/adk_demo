@@ -6,9 +6,9 @@
 
 import logging
 import os
-from typing import Optional
 
 from dotenv import load_dotenv
+
 from models.token_usage import TokenUsageRepository
 
 # .envファイルから環境変数を読み込む
@@ -18,10 +18,10 @@ logger = logging.getLogger(__name__)
 
 # グローバル変数として TokenUsageRepository のインスタンスを保持
 # 初回呼び出し時に初期化される
-_repository: Optional[TokenUsageRepository] = None
+_repository: TokenUsageRepository | None = None
 
 
-def get_repository() -> Optional[TokenUsageRepository]:
+def get_repository() -> TokenUsageRepository | None:
     """
     TokenUsageRepository のシングルトンインスタンスを取得
 
@@ -36,11 +36,13 @@ def get_repository() -> Optional[TokenUsageRepository]:
             try:
                 _repository = TokenUsageRepository(database_url)
                 logger.info("TokenUsageRepository を初期化しました")
-            except Exception as e:
-                logger.error(f"TokenUsageRepository の初期化に失敗しました: {e}")
+            except Exception:
+                logger.exception("TokenUsageRepository の初期化に失敗しました")
                 _repository = None
         else:
-            logger.warning("DATABASE_URL が設定されていません。トークン使用量はDBに保存されません。")
+            logger.warning(
+                "DATABASE_URL が設定されていません。トークン使用量はDBに保存されません。"
+            )
 
     return _repository
 
@@ -50,12 +52,12 @@ def log_and_save_token_usage(
     input_tokens: int,
     output_tokens: int,
     total_tokens: int,
-    session_id: Optional[str] = None,
-    user_id: Optional[str] = None,
-    model_name: Optional[str] = None,
-    invocation_id: Optional[str] = None,
-    user_message: Optional[str] = None,
-    ai_response: Optional[str] = None,
+    session_id: str | None = None,
+    user_id: str | None = None,
+    model_name: str | None = None,
+    invocation_id: str | None = None,
+    user_message: str | None = None,
+    ai_response: str | None = None,
 ) -> None:
     """
     トークン使用量をログ出力し、データベースに保存
@@ -93,10 +95,14 @@ def log_and_save_token_usage(
                 user_message=user_message,
                 ai_response=ai_response,
             )
-            logger.debug(f"トークン使用量をDBに保存しました: session_id={session_id}, agent={agent_name}")
-        except Exception as e:
-            logger.error(f"トークン使用量のDB保存に失敗しました: {e}")
+            logger.debug(
+                f"トークン使用量をDBに保存しました: session_id={session_id}, agent={agent_name}"
+            )
+        except Exception:
+            logger.exception("トークン使用量のDB保存に失敗しました")
     elif not repository:
-        logger.debug("Repository が初期化されていないため、DBへの保存をスキップしました")
+        logger.debug(
+            "Repository が初期化されていないため、DBへの保存をスキップしました"
+        )
     elif not session_id:
         logger.debug("session_id が提供されていないため、DBへの保存をスキップしました")

@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def run_migration():
+def run_migration() -> None:
     """マイグレーションを実行"""
     # データベース接続情報を環境変数から取得
     database_url = os.getenv("DATABASE_URL")
@@ -46,7 +46,7 @@ def run_migration():
             print(f"❌ エラー: 不正なDATABASE_URL形式: {database_url}")
             sys.exit(1)
 
-    except Exception as e:
+    except (IndexError, ValueError) as e:
         print(f"❌ エラー: DATABASE_URLのパースに失敗しました: {e}")
         sys.exit(1)
 
@@ -54,7 +54,7 @@ def run_migration():
     migrations_dir = Path(__file__).parent.parent / "migrations"
     migration_files = [
         "001_create_token_usage_table.sql",
-        "002_add_conversation_columns.sql"
+        "002_add_conversation_columns.sql",
     ]
 
     # PostgreSQLに接続
@@ -74,11 +74,13 @@ def run_migration():
             migration_file = migrations_dir / migration_filename
 
             if not migration_file.exists():
-                print(f"⚠ 警告: マイグレーションファイルが見つかりません: {migration_filename}")
+                print(
+                    f"⚠ 警告: マイグレーションファイルが見つかりません: {migration_filename}"
+                )
                 continue
 
             # マイグレーションSQLを読み込む
-            with open(migration_file, "r", encoding="utf-8") as f:
+            with open(migration_file, encoding="utf-8") as f:
                 migration_sql = f.read()
 
             print(f"🔄 マイグレーションを実行中: {migration_filename}")
@@ -110,7 +112,7 @@ def run_migration():
     except psycopg2.Error as e:
         print(f"❌ データベースエラー: {e}")
         sys.exit(1)
-    except Exception as e:
+    except (OSError, UnicodeError) as e:
         print(f"❌ 予期しないエラー: {e}")
         sys.exit(1)
 

@@ -5,9 +5,8 @@ SQLAlchemyを使用してtoken_usageテーブルとPythonオブジェクトを�
 """
 
 from datetime import datetime
-from typing import Optional
 
-from sqlalchemy import Column, Integer, String, DateTime, create_engine
+from sqlalchemy import Column, DateTime, Integer, String, create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -78,7 +77,7 @@ class TokenUsageRepository:
     データベース操作をカプセル化します。
     """
 
-    def __init__(self, database_url: str):
+    def __init__(self, database_url: str) -> None:
         """
         リポジトリを初期化
 
@@ -96,11 +95,11 @@ class TokenUsageRepository:
         input_tokens: int,
         output_tokens: int,
         total_tokens: int,
-        model_name: Optional[str] = None,
-        user_id: Optional[str] = None,
-        invocation_id: Optional[str] = None,
-        user_message: Optional[str] = None,
-        ai_response: Optional[str] = None,
+        model_name: str | None = None,
+        user_id: str | None = None,
+        invocation_id: str | None = None,
+        user_message: str | None = None,
+        ai_response: str | None = None,
     ) -> TokenUsage:
         """
         トークン使用量をデータベースに保存
@@ -138,8 +137,8 @@ class TokenUsageRepository:
             session.commit()
             session.refresh(token_usage)
             return token_usage
-        except Exception as e:
+        except Exception:
             session.rollback()
-            raise e
+            raise
         finally:
             session.close()
