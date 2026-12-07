@@ -22,6 +22,7 @@ uv sync
 
 ```
 GOOGLE_API_KEY=your_api_key_here
+DATABASE_URL=postgresql://adk_user:adk_password@localhost:5432/adk_sessions
 ```
 
 ### 3. PostgreSQLの起動
@@ -35,7 +36,8 @@ docker compose up -d
 
 ### 4. マイグレーション（初回のみ）
 
-トークン使用量を保存するテーブルを作成します。
+トークン使用量テーブルは ADK の `events` テーブルを参照します。
+そのため、先にADK Web を起動し、空のセッションを作成してからマイグレーションを実行してください。
 
 ```bash
 uv run python scripts/run_migration.py
@@ -46,7 +48,7 @@ uv run python scripts/run_migration.py
 ### ADK Webの起動
 
 ```bash
-uv run adk web --session_service_uri postgresql://adk_user:adk_password@localhost:5432/adk_sessions --log_level info
+uv run adk web --session_service_uri postgresql+asyncpg://adk_user:adk_password@localhost:5432/adk_sessions --log_level info
 ```
 
 ### バッチ実行
