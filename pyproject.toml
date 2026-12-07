@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "asyncpg>=0.32.0", # ADKの非同期PostgreSQLセッション用
-    "google-adk[db,eval]==2.16.0",
+    "google-adk[db]==2.16.0",
     "holidays>=0.88",
     "psycopg2-binary>=2.9.0",
     "python-dotenv>=1.0.0",

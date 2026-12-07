@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .mypy_cache/
 .adk/
+batch/answers.csv
 
 # PostgreSQL データ
 postgres_data/

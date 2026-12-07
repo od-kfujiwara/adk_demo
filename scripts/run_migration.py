@@ -44,13 +44,13 @@ def run_migration() -> None:
         print(f"❌ エラー: DATABASE_URLのパースに失敗しました: {e}")
         sys.exit(1)
 
-    migrations_dir = Path(__file__).parent.parent / "migrations"
-    migration_files = [
-        "001_create_token_usage_table.sql",
-        "002_add_conversation_columns.sql",
-    ]
+    migration_file = (
+        Path(__file__).parent.parent / "migrations" / "001_create_token_usage_table.sql"
+    )
 
     try:
+        migration_sql = migration_file.read_text(encoding="utf-8")
+
         print("📊 データベースに接続中...")
         conn = psycopg2.connect(
             user=user,
@@ -61,25 +61,10 @@ def run_migration() -> None:
         )
         cursor = conn.cursor()
 
-        for migration_filename in migration_files:
-            migration_file = migrations_dir / migration_filename
-
-            if not migration_file.exists():
-                print(
-                    f"⚠ 警告: マイグレーションファイルが見つかりません: {migration_filename}"
-                )
-                continue
-
-            with open(migration_file, encoding="utf-8") as f:
-                migration_sql = f.read()
-
-            print(f"🔄 マイグレーションを実行中: {migration_filename}")
-            cursor.execute(migration_sql)
-            conn.commit()
-            print(f"✅ {migration_filename} が正常に完了しました")
-
-        print("\n✅ 全てのマイグレーションが正常に完了しました")
-        print("   テーブル 'token_usage' が作成・更新されました")
+        print(f"🔄 マイグレーションを実行中: {migration_file.name}")
+        cursor.execute(migration_sql)
+        conn.commit()
+        print(f"✅ {migration_file.name} が正常に完了しました")
 
         cursor.execute(
             """
