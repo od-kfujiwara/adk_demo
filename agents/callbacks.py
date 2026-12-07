@@ -3,7 +3,6 @@ import os
 
 import psycopg2
 from google.adk.agents.invocation_context import InvocationContext
-from google.adk.events import Event
 from google.adk.plugins import BasePlugin
 from google.adk.sessions import DatabaseSessionService
 from google.genai import types
@@ -77,21 +76,9 @@ def save_token_usage_to_db(
         # 記録処理の失敗で会話を中断しない。
 
 
-class ConversationPlugin(BasePlugin):
-    def __init__(self, *, classifier_name: str) -> None:
-        super().__init__(name="conversation")
-        self.classifier_name = classifier_name
-
-    async def on_event_callback(
-        self, *, invocation_context: InvocationContext, event: Event
-    ) -> Event | None:
-        if (
-            event.author == self.classifier_name
-            and event.content
-            and event.content.role == "model"
-        ):
-            return Event(content=None)
-        return None
+class TokenUsagePlugin(BasePlugin):
+    def __init__(self) -> None:
+        super().__init__(name="token_usage")
 
     async def after_run_callback(
         self, *, invocation_context: InvocationContext

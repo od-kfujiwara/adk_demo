@@ -6,7 +6,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from agents.agent import app
+from agents.agent import app, root_agent
 from agents.callbacks import message_text
 
 load_dotenv()
@@ -32,7 +32,8 @@ async def run_question(qid: int, question: str) -> tuple[int, str, str]:
             new_message=content,
         ):
             if (
-                event.is_final_response()
+                event.author == root_agent.name
+                and event.is_final_response()
                 and event.content
                 and event.content.role == "model"
             ):

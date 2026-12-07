@@ -2,6 +2,7 @@ from google.adk.agents import Agent
 
 tea_agent = Agent(
     name="tea_agent",
+    mode="single_turn",
     description="紅茶に関する専門知識を持つエージェント",
     model="gemini-3.5-flash-lite",
     instruction="""

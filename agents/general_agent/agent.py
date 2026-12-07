@@ -27,6 +27,7 @@ def get_jp_holidays(
 
 general_agent = Agent(
     name="general_agent",
+    mode="single_turn",
     description="雑談に対応するエージェント",
     model="gemini-3.5-flash-lite",
     instruction="""
