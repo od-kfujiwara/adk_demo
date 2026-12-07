@@ -6,7 +6,8 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from agents.agent import root_agent
+from agents.agent import app
+from agents.callbacks import message_text
 
 load_dotenv()
 
@@ -21,9 +22,7 @@ async def run_question(qid: int, question: str) -> tuple[int, str, str]:
             app_name="demo", user_id=f"user_{qid}"
         )
 
-        runner = Runner(
-            agent=root_agent, session_service=session_service, app_name="demo"
-        )
+        runner = Runner(app=app, session_service=session_service, app_name="demo")
 
         content = types.Content(role="user", parts=[types.Part(text=question)])
         answer = ""
@@ -32,8 +31,12 @@ async def run_question(qid: int, question: str) -> tuple[int, str, str]:
             session_id=session.id,
             new_message=content,
         ):
-            if event.is_final_response() and event.content and event.content.parts:
-                answer = (event.content.parts[0].text or "").strip()
+            if (
+                event.is_final_response()
+                and event.content
+                and event.content.role == "model"
+            ):
+                answer = message_text(event.content) or answer
         return qid, question, answer
 
 

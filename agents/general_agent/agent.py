@@ -4,8 +4,6 @@ from zoneinfo import ZoneInfo
 import holidays
 from google.adk.agents import Agent
 
-from agents.callbacks import get_token, log_token_usage
-
 TZ = ZoneInfo("Asia/Tokyo")
 
 
@@ -47,6 +45,4 @@ general_agent = Agent(
     - ツール結果にない日付を推測で作らない。
     """.strip(),
     tools=[get_current_time, get_jp_holidays],
-    after_agent_callback=log_token_usage,
-    after_model_callback=get_token,
 )
