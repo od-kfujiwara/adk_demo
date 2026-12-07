@@ -91,14 +91,18 @@ class TokenUsagePlugin(BasePlugin):
         user_message = message_text(ctx.user_content) or None
         save_to_db = isinstance(ctx.session_service, DatabaseSessionService)
         events = [
-            event
+            (event, usage)
             for event in session.events
-            if event.invocation_id == ctx.invocation_id and event.usage_metadata
+            if event.invocation_id == ctx.invocation_id
+            and (usage := event.usage_metadata) is not None
         ]
-        for index, event in enumerate(events, 1):
-            usage = event.usage_metadata
-            if usage is None:
-                continue
+        reported_totals = [
+            count
+            for _, usage in events
+            if (count := usage.total_token_count) is not None
+        ]
+        log_blocks = [f"{'=' * 64}\nトークン使用量 | invocation_id={ctx.invocation_id}"]
+        for index, (event, usage) in enumerate(events, 1):
             ai_response = message_text(event.content) or None
             input_tokens = usage.prompt_token_count or 0
             thoughts_tokens = usage.thoughts_token_count or 0
@@ -119,9 +123,11 @@ class TokenUsagePlugin(BasePlugin):
                     total_tokens=total_tokens,
                 )
 
-            print(
+            log_blocks.append(
+                f"{'-' * 64}\n"
                 f"📊 イベント #{index}/{len(events)}: {event.author}\n"
                 f"🔑 event_id      : {event.id}\n"
+                f"🔑 invocation_id : {event.invocation_id}\n"
                 f"📱 app_name      : {session.app_name}\n"
                 f"👤 user_id       : {session.user_id}\n"
                 f"🔗 session_id    : {session.id}\n"
@@ -132,3 +138,15 @@ class TokenUsagePlugin(BasePlugin):
                 f"📤 output_tokens : {output_tokens}\n"
                 f"📊 total_tokens  : {total_tokens}"
             )
+
+        total = f"{sum(reported_totals):,}" if reported_totals else "未報告"
+        log_blocks.append(
+            f"{'-' * 64}\n"
+            "📊 ターン集計\n"
+            f"  invocation_id   : {ctx.invocation_id}\n"
+            f"  使用量記録件数  : {len(events):,}\n"
+            f"  合計の報告件数  : {len(reported_totals):,} / {len(events):,}\n"
+            f"  合計トークン数  : {total}"
+        )
+        log_blocks.append("=" * 64)
+        print("\n" + "\n".join(log_blocks) + "\n", end="")
